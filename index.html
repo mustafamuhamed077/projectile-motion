@@ -3,11 +3,50 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Projectile Motion Lab</title>
+<script>/* saved theme, set before the first paint so a dark page never flashes white */try{if(localStorage.getItem('pml-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 <style>
 :root{font-family:Segoe UI,Arial,sans-serif;color:#172033;background:#f2f5f9}*{box-sizing:border-box}body{margin:0;padding:24px}.wrap{max-width:1180px;margin:auto}h1{margin:0 0 6px}.sub{color:#58677d;margin:0 0 20px}.card{background:white;border:1px solid #dce3ec;border-radius:12px;padding:18px;box-shadow:0 3px 12px #1720330c}.inputs{display:flex;flex-wrap:wrap;gap:14px;align-items:end}.field{display:grid;gap:6px}.field label{font-size:13px;color:#58677d}.field input{width:150px;padding:10px;border:1px solid #cbd5e1;border-radius:7px;font-size:16px}button{border:0;border-radius:7px;background:#1769aa;color:white;padding:11px 18px;font-size:15px;cursor:pointer}button.secondary{background:#64748b}button:disabled{opacity:.45;cursor:default}.error{color:#b42318;min-height:22px;margin-top:10px}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.metric{background:#f7f9fc;border:1px solid #e2e8f0;border-radius:9px;padding:12px}.metric span{display:block;color:#58677d;font-size:13px}.metric strong{display:block;font-size:20px;margin-top:5px}.layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr);gap:16px}.plothead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.plothead h2,.tablecard h2{font-size:18px;margin:0}#status{color:#58677d;font-size:13px}svg{width:100%;height:auto;display:block;background:#fbfdff;border:1px solid #e5eaf1;border-radius:8px}.controls{display:flex;gap:8px;margin-top:10px}.tablewrap{overflow:auto;max-height:470px;margin-top:12px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}th,td{text-align:right;padding:7px 8px;border-bottom:1px solid #e6ebf1;white-space:nowrap}th{position:sticky;top:0;background:#f4f7fb;color:#46546a}th:first-child,td:first-child{text-align:left}.note{color:#64748b;font-size:12px;margin:10px 0 0}@media(max-width:850px){body{padding:14px}.layout{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,1fr)}}
+/* ---- Light/dark button (the rules above are the light look, unchanged) ---- */
+.wrap{position:relative}
+#themeBtn{position:absolute;top:0;right:0;width:42px;height:42px;padding:0;display:grid;place-items:center;background:white;color:#172033;border:1px solid #dce3ec;border-radius:12px;box-shadow:0 3px 12px #1720330c}
+#themeBtn svg{width:20px;height:20px;background:none;border:0;border-radius:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;view-transition-name:theme-icon}
+#themeBtn .moon,[data-theme=dark] #themeBtn .sun{display:none}
+[data-theme=dark] #themeBtn .moon{display:block}
+@media(max-width:850px){#themeBtn{width:38px;height:38px}}
+@media(max-width:402px){h1{font-size:calc((100vw - 76px)/10.2)}h1::after{content:"\200b";font-size:32px}} /* small phones: the title shares its line with the button; ::after keeps that line as tall as before, so nothing below moves */
+/* ---- Dark look ---- */
+[data-theme=dark]{color-scheme:dark;color:#ededed;background:#000}
+[data-theme=dark] :is(.sub,.field label,.metric span,#status,.note){color:#8f8f8f}
+[data-theme=dark] .card{background:#0e0e0e;border-color:#262626}
+[data-theme=dark] .field input{background:#0a0a0a;border-color:#333;color:#ededed}
+[data-theme=dark] .metric{background:#161616;border-color:#262626}
+[data-theme=dark] button.secondary{background:#48484d}
+[data-theme=dark] .error{color:#f87171}
+[data-theme=dark] :is(th,td){border-color:#222}
+[data-theme=dark] th{background:#161616;color:#aeaeb2}
+[data-theme=dark] #themeBtn{background:#161616;color:#ededed;border-color:#333}
+/* chart: each light colour and its dark partner */
+[data-theme=dark] #plot{background:#050505;border-color:#262626}
+[data-theme=dark] #plot [stroke="#e1e7ef"]{stroke:#242424}
+[data-theme=dark] #plot [stroke="#eef1f5"]{stroke:#1a1a1a}
+[data-theme=dark] #plot [stroke="#344054"]{stroke:#6e6e73}
+[data-theme=dark] #plot [stroke="#2878c8"]{stroke:#4a9be8}
+[data-theme=dark] #plot [fill="#526078"]{fill:#8f8f8f}
+[data-theme=dark] #plot [fill="#344054"]{fill:#c7c7cc}
+[data-theme=dark] #plot [fill="#64748b"]{fill:#8f8f8f}
+[data-theme=dark] #plot [fill="#975a00"]{fill:#fbbf24}
+[data-theme=dark] #ball{stroke:#050505}
+/* ---- The soft change between the two: one picture of the page fades into the other on the graphics chip ---- */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.55s;animation-timing-function:cubic-bezier(.37,0,.63,1)}
+::view-transition-old(theme-icon){animation:.45s cubic-bezier(.22,.8,.24,1) both icon-out}
+::view-transition-new(theme-icon){animation:.45s cubic-bezier(.22,.8,.24,1) both icon-in}
+@keyframes icon-out{to{opacity:0;transform:rotate(90deg) scale(.4)}}
+@keyframes icon-in{from{opacity:0;transform:rotate(-90deg) scale(.4)}}
+@media(prefers-reduced-motion:reduce){#themeBtn svg{view-transition-name:none}}
 </style>
 </head>
 <body><main class="wrap">
+<button id="themeBtn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
 <h1>Projectile Motion Lab</h1><p class="sub">Enter the launch values to generate the trajectory, animation, and time-step table.</p>
 <section class="card">
 <div class="inputs">
@@ -70,4 +109,17 @@ function resetAnimation(){if(raf)cancelAnimationFrame(raf);isPlaying=false;pause
 $('simulate').addEventListener('click',simulate);
 $('play').addEventListener('click',()=>{if(!model)return;if(isPlaying){isPlaying=false;pausedAt=performance.now();$('play').textContent='Play';$('status').textContent='Paused';if(raf)cancelAnimationFrame(raf)}else{if(pausedAt){startedAt+=performance.now()-pausedAt;pausedAt=0}else startedAt=performance.now();isPlaying=true;$('play').textContent='Pause';$('status').textContent='In flight';raf=requestAnimationFrame(frame)}});
 $('reset').addEventListener('click',resetAnimation);simulate();
+{ // light/dark button
+  const page=document.documentElement,btn=$('themeBtn');let dark=page.dataset.theme==='dark',fading=false;
+  const show=()=>{page.dataset.theme=dark?'dark':'light'};
+  const change=()=>{
+    if(!document.startViewTransition)return show();
+    if(fading)return;fading=true;
+    document.startViewTransition(show).finished.finally(()=>{fading=false;if((page.dataset.theme==='dark')!==dark)change()}); // clicked again meanwhile: fade back
+  };
+  const press=()=>{dark=!dark;try{localStorage.setItem('pml-theme',dark?'dark':'light')}catch{}change()};
+  btn.addEventListener('click',press);
+  // while the two pictures of the page are fading, a click on the button arrives at <html> instead
+  page.addEventListener('click',e=>{if(e.target!==page)return;const r=btn.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)press()});
+}
 </script></body></html>
